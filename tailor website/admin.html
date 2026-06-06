@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Glory Couture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --dark: #111111;
+      --card: #161616;
+      --card2: #1c1c1c;
+      --gold: #c9a84c;
+      --gold-light: #e5c97e;
+      --gold-dim: rgba(201,168,76,0.15);
+      --white: #f8f4ee;
+      --gray: #888;
+      --border: rgba(201,168,76,0.15);
+      --success: #4caf7d;
+      --danger: #e05252;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 300;
+      min-height: 100vh;
+    }
+
+    /* ── Login ── */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at center, #1a1506 0%, #0a0a0a 70%);
+    }
+
+    .login-box {
+      width: 360px;
+      padding: 3rem 2.5rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      text-align: center;
+    }
+
+    .login-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.3em;
+      color: var(--white);
+      margin-bottom: 0.3rem;
+    }
+
+    .login-logo span { color: var(--gold); }
+
+    .login-sub {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 2.5rem;
+    }
+
+    .login-box input[type="password"] {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      outline: none;
+      margin-bottom: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .login-box input[type="password"]:focus { border-color: var(--gold); }
+
+    .login-btn {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--gold);
+      color: #0a0a0a;
+      border: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .login-btn:hover { background: var(--gold-light); }
+
+    .login-error {
+      color: var(--danger);
+      font-size: 0.75rem;
+      margin-top: 0.75rem;
+      display: none;
+    }
+
+    /* ── Dashboard ── */
+    #dashboard { display: none; }
+
+    .admin-header {
+      background: var(--dark);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .admin-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      letter-spacing: 0.3em;
+      color: var(--white);
+    }
+
+    .admin-logo span { color: var(--gold); }
+
+    .admin-logo small {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      color: var(--gray);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .header-right { display: flex; align-items: center; gap: 1rem; }
+
+    .changes-badge {
+      background: var(--gold-dim);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      padding: 0.3rem 0.75rem;
+      display: none;
+    }
+
+    .changes-badge.visible { display: inline-block; }
+
+    .btn-publish {
+      background: var(--gold);
+      color: #0a0a0a;
+      border: none;
+      padding: 0.5rem 1.25rem;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-publish:hover { background: var(--gold-light); }
+
+    .btn-logout {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--gray);
+      padding: 0.5rem 1rem;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .btn-logout:hover { color: var(--white); border-color: rgba(201,168,76,0.4); }
+
+    /* ── Tabs ── */
+    .admin-tabs {
+      background: var(--dark);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      padding: 0 2rem;
+      gap: 0;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--gray);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 1rem 1.5rem;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .tab-btn:hover { color: var(--white); }
+    .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    /* ── Content ── */
+    .admin-content { padding: 2.5rem 2rem; max-width: 1400px; margin: 0 auto; }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .section-heading h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-weight: 400;
+      color: var(--white);
+    }
+
+    .section-heading h2 em { font-style: italic; color: var(--gold-light); }
+
+    .section-count {
+      font-size: 0.65rem;
+      color: var(--gray);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── Category filter (shop) ── */
+    .admin-filter-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .admin-filter {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--gray);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.4rem 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .admin-filter:hover { color: var(--white); border-color: rgba(201,168,76,0.4); }
+    .admin-filter.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+
+    /* ── Image Grid ── */
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .img-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: border-color 0.2s;
+      position: relative;
+    }
+
+    .img-card:hover { border-color: rgba(201,168,76,0.4); }
+    .img-card.changed { border-color: var(--gold); }
+
+    .img-card-photo {
+      aspect-ratio: 3/4;
+      overflow: hidden;
+      position: relative;
+      background: #1a1a1a;
+    }
+
+    .img-card-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s;
+    }
+
+    .img-card:hover .img-card-photo img { transform: scale(1.04); }
+
+    .changed-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--gold);
+      color: #0a0a0a;
+      font-size: 0.55rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      padding: 3px 8px;
+      text-transform: uppercase;
+      display: none;
+    }
+
+    .img-card.changed .changed-badge { display: block; }
+
+    .img-card-info {
+      padding: 0.85rem;
+    }
+
+    .img-card-cat {
+      font-size: 0.55rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.3rem;
+    }
+
+    .img-card-name {
+      font-size: 0.8rem;
+      color: var(--white);
+      margin-bottom: 0.75rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .img-card-actions { display: flex; gap: 0.5rem; align-items: center; }
+
+    .btn-change {
+      flex: 1;
+      background: var(--gold-dim);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.45rem;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-change:hover { background: rgba(201,168,76,0.25); border-color: var(--gold); }
+
+    .btn-reset {
+      background: none;
+      border: 1px solid transparent;
+      color: var(--gray);
+      font-size: 0.55rem;
+      cursor: pointer;
+      padding: 0.45rem 0.5rem;
+      transition: color 0.2s;
+      display: none;
+    }
+
+    .img-card.changed .btn-reset { display: block; }
+    .btn-reset:hover { color: var(--danger); }
+
+    /* ── Tab panels ── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Publish Panel ── */
+    .publish-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .publish-panel h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-weight: 400;
+      margin-bottom: 0.5rem;
+    }
+
+    .publish-panel h3 em { font-style: italic; color: var(--gold-light); }
+
+    .publish-panel p {
+      color: var(--gray);
+      font-size: 0.8rem;
+      line-height: 1.8;
+      margin-bottom: 2rem;
+      max-width: 560px;
+    }
+
+    .publish-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .publish-step {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .step-n {
+      width: 28px;
+      height: 28px;
+      background: var(--gold-dim);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-txt { font-size: 0.78rem; color: var(--gray); line-height: 1.6; }
+    .step-txt strong { color: var(--white); display: block; margin-bottom: 0.2rem; }
+
+    .publish-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    .btn-download {
+      background: var(--gold);
+      color: #0a0a0a;
+      border: none;
+      padding: 0.75rem 1.75rem;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-download:hover { background: var(--gold-light); }
+
+    .btn-download-outline {
+      background: none;
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 0.75rem 1.75rem;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-download-outline:hover { border-color: var(--gold); color: var(--gold-light); }
+
+    /* ── Modal ── */
+    #modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    #modal.open { display: flex; }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+    }
+
+    .modal-title small {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--gray);
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: color 0.2s;
+      line-height: 1;
+    }
+
+    .modal-close:hover { color: var(--white); }
+
+    .modal-body { padding: 1.5rem; }
+
+    .modal-preview-wrap {
+      aspect-ratio: 3/4;
+      max-height: 260px;
+      background: #1a1a1a;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .modal-preview-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-preview-wrap .preview-label {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0,0,0,0.7);
+      color: var(--gray);
+      font-size: 0.55rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.4rem 0.75rem;
+      text-align: center;
+    }
+
+    .modal-section { margin-bottom: 1.25rem; }
+
+    .modal-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+    }
+
+    .upload-zone {
+      border: 1.5px dashed var(--border);
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .upload-zone:hover { border-color: var(--gold); background: var(--gold-dim); }
+
+    .upload-zone input { display: none; }
+
+    .upload-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+
+    .upload-text {
+      font-size: 0.75rem;
+      color: var(--gray);
+    }
+
+    .upload-text strong { color: var(--white); }
+
+    .divider-or {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.25rem 0;
+      color: var(--gray);
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+    }
+
+    .divider-or::before, .divider-or::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .modal-input:focus { border-color: var(--gold); }
+    .modal-input::placeholder { color: #555; }
+
+    .modal-footer {
+      padding: 1.25rem 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+    }
+
+    .btn-cancel {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--gray);
+      padding: 0.6rem 1.25rem;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .btn-cancel:hover { color: var(--white); }
+
+    .btn-apply {
+      background: var(--gold);
+      color: #0a0a0a;
+      border: none;
+      padding: 0.6rem 1.5rem;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-apply:hover { background: var(--gold-light); }
+
+    /* ── Toast ── */
+    .a-toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: var(--white);
+      padding: 1rem 1.5rem;
+      font-size: 0.78rem;
+      max-width: 320px;
+      transform: translateY(120%);
+      transition: transform 0.3s ease;
+      z-index: 2000;
+    }
+
+    .a-toast.show { transform: translateY(0); }
+    .a-toast.success { border-color: var(--success); }
+    .a-toast.error { border-color: var(--danger); }
+
+    /* ── Tip box ── */
+    .tip-box {
+      background: rgba(201,168,76,0.05);
+      border: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      margin-bottom: 2rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+
+    .tip-icon { color: var(--gold); flex-shrink: 0; font-size: 0.9rem; }
+
+    .tip-text { font-size: 0.75rem; color: var(--gray); line-height: 1.7; }
+
+    .tip-text strong { color: var(--white); }
+
+    @media (max-width: 600px) {
+      .admin-header { padding: 0 1rem; }
+      .admin-content { padding: 1.5rem 1rem; }
+      .admin-tabs { padding: 0 1rem; }
+      .img-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+      .publish-panel { padding: 1.5rem; }
+      .header-right .changes-badge { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Login ── -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">GLORY <span>COUTURE</span></div>
+    <div class="login-sub">Admin Panel</div>
+    <input type="password" id="passwordInput" placeholder="Enter password" autocomplete="off" />
+    <button class="login-btn" onclick="doLogin()">Log In</button>
+    <div class="login-error" id="loginError">Incorrect password. Please try again.</div>
+  </div>
+</div>
+
+<!-- ── Dashboard ── -->
+<div id="dashboard">
+
+  <header class="admin-header">
+    <div class="admin-logo">
+      GLORY <span>COUTURE</span>
+      <small>Image Manager</small>
+    </div>
+    <div class="header-right">
+      <span class="changes-badge" id="changesBadge">0 unsaved changes</span>
+      <button class="btn-publish" onclick="showTab('publish')">Publish Changes</button>
+      <button class="btn-logout" onclick="doLogout()">Log Out</button>
+    </div>
+  </header>
+
+  <nav class="admin-tabs">
+    <button class="tab-btn active" onclick="showTab('gallery')" id="tab-gallery">Homepage Gallery</button>
+    <button class="tab-btn" onclick="showTab('shop')" id="tab-shop">Shop Products</button>
+    <button class="tab-btn" onclick="showTab('publish')" id="tab-publish">Publish</button>
+  </nav>
+
+  <div class="admin-content">
+
+    <!-- Gallery Tab -->
+    <div class="tab-panel active" id="panel-gallery">
+      <div class="tip-box">
+        <span class="tip-icon">💡</span>
+        <div class="tip-text">
+          These are the <strong>6 showcase images</strong> on your homepage. Click any image to replace it with one from your computer or a photo URL.
+        </div>
+      </div>
+      <div class="section-heading">
+        <h2>Homepage <em>Gallery</em></h2>
+        <span class="section-count">6 images</span>
+      </div>
+      <div class="img-grid" id="galleryGrid"></div>
+    </div>
+
+    <!-- Shop Tab -->
+    <div class="tab-panel" id="panel-shop">
+      <div class="tip-box">
+        <span class="tip-icon">💡</span>
+        <div class="tip-text">
+          These are your <strong>30 product images</strong>. Use the category buttons to filter. Click any image to swap it with a photo from your computer.
+        </div>
+      </div>
+      <div class="section-heading">
+        <h2>Shop <em>Products</em></h2>
+        <span class="section-count">30 images across 5 categories</span>
+      </div>
+      <div class="admin-filter-bar">
+        <button class="admin-filter active" onclick="filterShop('all', this)">All</button>
+        <button class="admin-filter" onclick="filterShop('Ankara', this)">Ankara</button>
+        <button class="admin-filter" onclick="filterShop('Buba', this)">Buba</button>
+        <button class="admin-filter" onclick="filterShop('Skirts', this)">Skirts</button>
+        <button class="admin-filter" onclick="filterShop('Aso-Oke', this)">Aso-Oke</button>
+        <button class="admin-filter" onclick="filterShop('Corporate', this)">Corporate</button>
+      </div>
+      <div class="img-grid" id="shopGrid"></div>
+    </div>
+
+    <!-- Publish Tab -->
+    <div class="tab-panel" id="panel-publish">
+      <div class="publish-panel">
+        <h3>Publish Your <em>Changes</em></h3>
+        <p>
+          Changes you make are saved in this browser. To make them visible to everyone who visits your website, follow the steps below to download and re-deploy.
+        </p>
+        <div class="publish-steps">
+          <div class="publish-step">
+            <div class="step-n">1</div>
+            <div class="step-txt">
+              <strong>Download Updated Files</strong>
+              Click the buttons below to download your updated HTML files with the new images.
+            </div>
+          </div>
+          <div class="publish-step">
+            <div class="step-n">2</div>
+            <div class="step-txt">
+              <strong>Replace Old Files</strong>
+              Move the downloaded files into your <em>tailor website</em> folder, replacing the old ones.
+            </div>
+          </div>
+          <div class="publish-step">
+            <div class="step-n">3</div>
+            <div class="step-txt">
+              <strong>Go to Netlify Drop</strong>
+              Open <strong>app.netlify.com/drop</strong> in your browser.
+            </div>
+          </div>
+          <div class="publish-step">
+            <div class="step-n">4</div>
+            <div class="step-txt">
+              <strong>Drag &amp; Drop Your Folder</strong>
+              Drag your entire <em>tailor website</em> folder onto the Netlify page. Your site is live!
+            </div>
+          </div>
+        </div>
+        <div class="publish-btns">
+          <button class="btn-download" onclick="downloadFile('index.html')">⬇ Download index.html</button>
+          <button class="btn-download-outline" onclick="downloadFile('shop.html')">⬇ Download shop.html</button>
+        </div>
+        <div id="downloadNote" style="margin-top:1rem; font-size:0.72rem; color:var(--gray); display:none;"></div>
+      </div>
+
+      <div class="tip-box">
+        <span class="tip-icon">💡</span>
+        <div class="tip-text">
+          <strong>How to get image URLs for free:</strong><br>
+          Upload your photo to <strong>imgbb.com</strong> (free, no account needed), copy the "Direct link", and paste it in the admin panel. Your image will always load fast and be available online.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Change Image Modal ── -->
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">
+        <small id="modalCategory">Change Image</small>
+        <span id="modalTitle">Product Name</span>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="modal-preview-wrap">
+        <img id="modalPreview" src="" alt="Preview" />
+        <div class="preview-label" id="previewLabel">Current Image</div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-label">Upload from your computer</div>
+        <label class="upload-zone" for="fileInput">
+          <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(this)" />
+          <div class="upload-icon">📁</div>
+          <div class="upload-text"><strong>Click to choose a photo</strong><br>JPG, PNG, WEBP supported</div>
+        </label>
+      </div>
+
+      <div class="divider-or">OR</div>
+
+      <div class="modal-section">
+        <div class="modal-label">Paste an image URL</div>
+        <input class="modal-input" type="url" id="urlInput" placeholder="https://example.com/photo.jpg" oninput="handleUrlInput(this)" />
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-apply" onclick="applyChange()">Apply Change</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ── -->
+<div class="a-toast" id="aToast"></div>
+
+<script>
+  const ADMIN_PASSWORD = 'glory2026';
+  const STORAGE_KEY = 'gc-img-overrides';
+
+  // ── Image Slot Definitions ──
+  const SLOTS = {
+    gallery: [
+      { id: 'gallery-bridal',    label: 'Bridal Couture',          category: 'Gallery', src: 'https://images.pexels.com/photos/1055691/pexels-photo-1055691.jpeg?auto=compress&cs=tinysrgb&w=800&q=80' },
+      { id: 'gallery-ankara',    label: 'Ankara Fusion',           category: 'Gallery', src: 'https://images.pexels.com/photos/37550056/pexels-photo-37550056.jpeg?auto=compress&cs=tinysrgb&w=800&q=80' },
+      { id: 'gallery-corporate', label: 'Corporate Wear',          category: 'Gallery', src: 'https://images.pexels.com/photos/30690402/pexels-photo-30690402.jpeg?auto=compress&cs=tinysrgb&w=800&q=80' },
+      { id: 'gallery-asoke',     label: 'Aso-Oke Ceremony',        category: 'Gallery', src: 'https://images.pexels.com/photos/34584334/pexels-photo-34584334.jpeg?auto=compress&cs=tinysrgb&w=800&q=80' },
+      { id: 'gallery-evening',   label: 'Evening Wear',            category: 'Gallery', src: 'https://images.pexels.com/photos/36723417/pexels-photo-36723417.jpeg?auto=compress&cs=tinysrgb&w=800&q=80' },
+      { id: 'gallery-suit',      label: 'Bespoke Suit',            category: 'Gallery', src: 'https://images.pexels.com/photos/1043474/pexels-photo-1043474.jpeg?auto=compress&cs=tinysrgb&w=800&q=80' },
+    ],
+    shop: [
+      { id: 'ankara-1',     label: 'Eko Bloom Gown',              category: 'Ankara',    src: 'https://images.pexels.com/photos/29168542/pexels-photo-29168542.jpeg?w=600&q=80' },
+      { id: 'ankara-2',     label: 'Sunrise Ankara Set',          category: 'Ankara',    src: 'https://images.pexels.com/photos/32289598/pexels-photo-32289598.jpeg?w=600&q=80' },
+      { id: 'ankara-3',     label: 'Lagos Royale Dress',          category: 'Ankara',    src: 'https://images.pexels.com/photos/37616473/pexels-photo-37616473.jpeg?w=600&q=80' },
+      { id: 'ankara-4',     label: 'Adire Garden Gown',           category: 'Ankara',    src: 'https://images.pexels.com/photos/37616472/pexels-photo-37616472.jpeg?w=600&q=80' },
+      { id: 'ankara-5',     label: 'Coral Coast Dress',           category: 'Ankara',    src: 'https://images.pexels.com/photos/37550056/pexels-photo-37550056.jpeg?w=600&q=80' },
+      { id: 'ankara-6',     label: 'Amber Ankara Wrap',           category: 'Ankara',    src: 'https://images.pexels.com/photos/37550214/pexels-photo-37550214.jpeg?w=600&q=80' },
+      { id: 'buba-1',       label: 'Agbada Royale Set',           category: 'Buba',      src: 'https://images.pexels.com/photos/29168538/pexels-photo-29168538.jpeg?w=600&q=80' },
+      { id: 'buba-2',       label: 'Aso-Oke Buba & Sokoto',       category: 'Buba',      src: 'https://images.pexels.com/photos/16863352/pexels-photo-16863352.jpeg?w=600&q=80' },
+      { id: 'buba-3',       label: 'Ceremonial Buba Set',         category: 'Buba',      src: 'https://images.pexels.com/photos/34417794/pexels-photo-34417794.jpeg?w=600&q=80' },
+      { id: 'buba-4',       label: 'Kaftan Elite',                category: 'Buba',      src: 'https://images.pexels.com/photos/36455561/pexels-photo-36455561.jpeg?w=600&q=80' },
+      { id: 'buba-5',       label: 'Palace Buba & Trousers',      category: 'Buba',      src: 'https://images.pexels.com/photos/32408532/pexels-photo-32408532.jpeg?w=600&q=80' },
+      { id: 'buba-6',       label: 'Heritage Buba Set',           category: 'Buba',      src: 'https://images.pexels.com/photos/29571174/pexels-photo-29571174.jpeg?w=600&q=80' },
+      { id: 'skirt-1',      label: 'Ankara Wrap Skirt',           category: 'Skirts',    src: 'https://images.pexels.com/photos/36727369/pexels-photo-36727369.jpeg?w=600&q=80' },
+      { id: 'skirt-2',      label: 'Pleated Silk Skirt',          category: 'Skirts',    src: 'https://images.pexels.com/photos/36723417/pexels-photo-36723417.jpeg?w=600&q=80' },
+      { id: 'skirt-3',      label: 'Gold Trim Midi Skirt',        category: 'Skirts',    src: 'https://images.pexels.com/photos/35811594/pexels-photo-35811594.jpeg?w=600&q=80' },
+      { id: 'skirt-4',      label: 'Lace Pencil Skirt',           category: 'Skirts',    src: 'https://images.pexels.com/photos/36727370/pexels-photo-36727370.jpeg?w=600&q=80' },
+      { id: 'skirt-5',      label: 'High-Waist A-Line Skirt',     category: 'Skirts',    src: 'https://images.pexels.com/photos/36723419/pexels-photo-36723419.jpeg?w=600&q=80' },
+      { id: 'skirt-6',      label: 'Beaded Evening Skirt',        category: 'Skirts',    src: 'https://images.pexels.com/photos/35879545/pexels-photo-35879545.jpeg?w=600&q=80' },
+      { id: 'asoke-1',      label: 'Grand Ceremony Aso-Oke',      category: 'Aso-Oke',   src: 'https://images.pexels.com/photos/34584334/pexels-photo-34584334.jpeg?w=600&q=80' },
+      { id: 'asoke-2',      label: 'Aso-Oke Bridal Set',          category: 'Aso-Oke',   src: 'https://images.pexels.com/photos/18979129/pexels-photo-18979129.jpeg?w=600&q=80' },
+      { id: 'asoke-3',      label: 'Royal Blue Aso-Oke',          category: 'Aso-Oke',   src: 'https://images.pexels.com/photos/36537055/pexels-photo-36537055.jpeg?w=600&q=80' },
+      { id: 'asoke-4',      label: 'Gold Aso-Oke Gele Set',       category: 'Aso-Oke',   src: 'https://images.pexels.com/photos/32295187/pexels-photo-32295187.jpeg?w=600&q=80' },
+      { id: 'asoke-5',      label: 'Aso-Oke Wedding Ensemble',    category: 'Aso-Oke',   src: 'https://images.pexels.com/photos/33709991/pexels-photo-33709991.jpeg?w=600&q=80' },
+      { id: 'asoke-6',      label: 'Ivory Aso-Oke Set',           category: 'Aso-Oke',   src: 'https://images.pexels.com/photos/30465517/pexels-photo-30465517.jpeg?w=600&q=80' },
+      { id: 'corporate-1',  label: 'Executive Blazer Set',        category: 'Corporate', src: 'https://images.pexels.com/photos/30690402/pexels-photo-30690402.jpeg?w=600&q=80' },
+      { id: 'corporate-2',  label: 'Power Suit — Charcoal',       category: 'Corporate', src: 'https://images.pexels.com/photos/30938726/pexels-photo-30938726.jpeg?w=600&q=80' },
+      { id: 'corporate-3',  label: 'Boardroom Dress Suit',        category: 'Corporate', src: 'https://images.pexels.com/photos/3869645/pexels-photo-3869645.jpeg?w=600&q=80' },
+      { id: 'corporate-4',  label: 'Corporate Pencil Dress',      category: 'Corporate', src: 'https://images.pexels.com/photos/3869639/pexels-photo-3869639.jpeg?w=600&q=80' },
+      { id: 'corporate-5',  label: 'CEO Double-Breasted Suit',    category: 'Corporate', src: 'https://images.pexels.com/photos/3869650/pexels-photo-3869650.jpeg?w=600&q=80' },
+      { id: 'corporate-6',  label: 'Business Formal Set',         category: 'Corporate', src: 'https://images.pexels.com/photos/3894386/pexels-photo-3894386.jpeg?w=600&q=80' },
+    ]
+  };
+
+  // ── State ──
+  let activeSlotId = null;
+  let pendingSrc = null;
+
+  // ── Helpers ──
+  function getOverrides() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+  }
+
+  function saveOverride(id, src) {
+    const ov = getOverrides();
+    ov[id] = src;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(ov));
+  }
+
+  function removeOverride(id) {
+    const ov = getOverrides();
+    delete ov[id];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(ov));
+  }
+
+  function getCurrentSrc(slot) {
+    return getOverrides()[slot.id] || slot.src;
+  }
+
+  function findSlot(id) {
+    return [...SLOTS.gallery, ...SLOTS.shop].find(s => s.id === id);
+  }
+
+  function countChanges() {
+    return Object.keys(getOverrides()).length;
+  }
+
+  function updateChangesBadge() {
+    const n = countChanges();
+    const badge = document.getElementById('changesBadge');
+    if (n > 0) {
+      badge.textContent = n + ' unsaved change' + (n === 1 ? '' : 's');
+      badge.classList.add('visible');
+    } else {
+      badge.classList.remove('visible');
+    }
+  }
+
+  // ── Auth ──
+  function doLogin() {
+    const val = document.getElementById('passwordInput').value;
+    if (val === ADMIN_PASSWORD) {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      initDashboard();
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+      document.getElementById('passwordInput').value = '';
+    }
+  }
+
+  function doLogout() {
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('passwordInput').value = '';
+  }
+
+  document.getElementById('passwordInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  // ── Dashboard Init ──
+  function initDashboard() {
+    renderGrid('galleryGrid', SLOTS.gallery);
+    renderGrid('shopGrid', SLOTS.shop);
+    updateChangesBadge();
+  }
+
+  function renderGrid(containerId, slots) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    const ov = getOverrides();
+
+    slots.forEach(slot => {
+      const changed = !!ov[slot.id];
+      const src = ov[slot.id] || slot.src;
+
+      const card = document.createElement('div');
+      card.className = 'img-card' + (changed ? ' changed' : '');
+      card.dataset.slot = slot.id;
+      card.dataset.category = slot.category;
+
+      card.innerHTML = `
+        <div class="img-card-photo">
+          <img src="${src}" alt="${slot.label}" loading="lazy" onerror="this.style.opacity='0.3'" />
+          <span class="changed-badge">Updated</span>
+        </div>
+        <div class="img-card-info">
+          <div class="img-card-cat">${slot.category}</div>
+          <div class="img-card-name" title="${slot.label}">${slot.label}</div>
+          <div class="img-card-actions">
+            <button class="btn-change" onclick="openModal('${slot.id}')">Change Image</button>
+            <button class="btn-reset" onclick="resetSlot('${slot.id}')" title="Reset to original">↩</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  // ── Shop Filter ──
+  function filterShop(cat, btn) {
+    document.querySelectorAll('.admin-filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    document.querySelectorAll('#shopGrid .img-card').forEach(card => {
+      if (cat === 'all' || card.dataset.category === cat) {
+        card.style.display = '';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  // ── Tabs ──
+  function showTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    document.getElementById('tab-' + name).classList.add('active');
+  }
+
+  // ── Modal ──
+  function openModal(slotId) {
+    activeSlotId = slotId;
+    pendingSrc = null;
+
+    const slot = findSlot(slotId);
+    const src = getCurrentSrc(slot);
+
+    document.getElementById('modalCategory').textContent = slot.category;
+    document.getElementById('modalTitle').textContent = slot.label;
+    document.getElementById('modalPreview').src = src;
+    document.getElementById('previewLabel').textContent = getOverrides()[slotId] ? 'Updated Image' : 'Current Image';
+    document.getElementById('urlInput').value = '';
+    document.getElementById('fileInput').value = '';
+
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    activeSlotId = null;
+    pendingSrc = null;
+  }
+
+  document.getElementById('modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal')) closeModal();
+  });
+
+  function handleFileSelect(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      pendingSrc = e.target.result;
+      document.getElementById('modalPreview').src = pendingSrc;
+      document.getElementById('previewLabel').textContent = 'New Image — Preview';
+      document.getElementById('urlInput').value = '';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleUrlInput(input) {
+    const url = input.value.trim();
+    if (url) {
+      pendingSrc = url;
+      document.getElementById('modalPreview').src = url;
+      document.getElementById('previewLabel').textContent = 'New Image — Preview';
+    }
+  }
+
+  function applyChange() {
+    const urlVal = document.getElementById('urlInput').value.trim();
+    const newSrc = pendingSrc || urlVal;
+
+    if (!newSrc) {
+      showToast('Please upload a photo or paste a URL first.', 'error');
+      return;
+    }
+
+    saveOverride(activeSlotId, newSrc);
+
+    // Update the card
+    const card = document.querySelector(`[data-slot="${activeSlotId}"]`);
+    if (card) {
+      card.querySelector('.img-card-photo img').src = newSrc;
+      card.classList.add('changed');
+    }
+
+    updateChangesBadge();
+    closeModal();
+    showToast('Image updated! Go to Publish to make it live for everyone.', 'success');
+  }
+
+  function resetSlot(slotId) {
+    if (!confirm('Reset this image back to the original?')) return;
+    removeOverride(slotId);
+
+    const slot = findSlot(slotId);
+    const card = document.querySelector(`[data-slot="${slotId}"]`);
+    if (card) {
+      card.querySelector('.img-card-photo img').src = slot.src;
+      card.classList.remove('changed');
+    }
+
+    updateChangesBadge();
+    showToast('Image reset to original.', 'success');
+  }
+
+  // ── Download ──
+  function applyOverridesToHtml(html) {
+    const ov = getOverrides();
+    Object.entries(ov).forEach(([id, src]) => {
+      html = html.replace(
+        new RegExp(`(data-image-id="${id}"[^>]*?src=")[^"]*(")`,'g'),
+        `$1${src}$2`
+      );
+      html = html.replace(
+        new RegExp(`(<img\\s[^>]*?src=")[^"]*("[^>]*?data-image-id="${id}")`,'g'),
+        `$1${src}$2`
+      );
+    });
+    return html;
+  }
+
+  function triggerDownload(filename, html) {
+    const blob = new Blob([html], { type: 'text/html; charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    document.getElementById('downloadNote').style.display = 'block';
+    document.getElementById('downloadNote').innerHTML =
+      '✓ <strong style="color:var(--success)">' + filename + ' downloaded.</strong> Replace the file in your <em>tailor website</em> folder, then drag the whole folder to Netlify Drop.';
+    showToast(filename + ' downloaded!', 'success');
+  }
+
+  async function downloadFile(filename) {
+    // Try fetch first (works when served via HTTP/HTTPS)
+    try {
+      const resp = await fetch(filename);
+      if (!resp.ok) throw new Error('not ok');
+      const html = applyOverridesToHtml(await resp.text());
+      triggerDownload(filename, html);
+      return;
+    } catch (e) {}
+
+    // Fallback: ask user to open the file manually (works on file://)
+    const noteEl = document.getElementById('downloadNote');
+    noteEl.style.display = 'block';
+    noteEl.innerHTML = `
+      <strong style="color:var(--gold)">One extra step needed:</strong>
+      Because you're opening this locally, click the button below and
+      <strong>select your <em>${filename}</em> file</strong> from your tailor website folder.
+      The updated version will download automatically.<br><br>
+      <label style="display:inline-block; background:var(--gold); color:#0a0a0a; padding:0.6rem 1.25rem;
+             font-size:0.65rem; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer;">
+        Open ${filename}
+        <input type="file" accept=".html" style="display:none"
+               onchange="processManualFile(this,'${filename}')" />
+      </label>`;
+  }
+
+  function processManualFile(input, filename) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const html = applyOverridesToHtml(e.target.result);
+      triggerDownload(filename, html);
+    };
+    reader.readAsText(file);
+  }
+
+  // ── Toast ──
+  function showToast(msg, type) {
+    const t = document.getElementById('aToast');
+    t.textContent = msg;
+    t.className = 'a-toast ' + (type || '');
+    void t.offsetWidth;
+    t.classList.add('show');
+    clearTimeout(t._to);
+    t._to = setTimeout(() => t.classList.remove('show'), 4000);
+  }
+</script>
+</body>
+</html>
